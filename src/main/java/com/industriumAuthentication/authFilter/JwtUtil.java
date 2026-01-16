@@ -1,16 +1,23 @@
 package com.industriumAuthentication.authFilter;
 
 import java.util.Date;
-
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtUtil {
 
-    private static final String SECRET = "super-secret-key-change-this-super-secret-key";
+	private final SecretKey key;
+	
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.key = Keys.hmacShaKeyFor(
+            Decoders.BASE64.decode(secret)
+        );
+    }
 
     public String generateToken(String username) {
         return Jwts.builder()
@@ -19,13 +26,14 @@ public class JwtUtil {
                 .expiration(
                         new Date(System.currentTimeMillis() + 86400000)
                 )
-                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes()))
+                .signWith(key)
                 .compact();
     }
+    
 
     public String extractUsername(String token) {
         return Jwts.parser()
-                .verifyWith(Keys.hmacShaKeyFor(SECRET.getBytes()))
+                .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()

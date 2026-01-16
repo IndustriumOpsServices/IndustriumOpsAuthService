@@ -19,17 +19,19 @@ import com.industriumAuthentication.authFilter.JwtFilter;
 public class WebSecurityConfigurer {
 
     @Bean
-    public SecurityFilterChain securityFilterchain(
-            HttpSecurity http,
-            JwtFilter jwtFilter
-    ) throws Exception {
+    public SecurityFilterChain securityFilterchain(HttpSecurity http,JwtFilter jwtFilter) throws Exception {
 
         http
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm ->
                 sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth ->
-                auth.requestMatchers("/auth/login").permitAll()
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(
+                        "/auth/login",
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html"
+                    ).permitAll()
                     .anyRequest().authenticated()
             )
             .addFilterBefore(
@@ -41,9 +43,7 @@ public class WebSecurityConfigurer {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration config
-    ) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
